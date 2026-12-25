@@ -1,0 +1,29 @@
+# ClassicSimon pack config
+# Every line is optional. Delete one to use the game's default.
+# Times are in milliseconds. Bigger number = slower / easier.
+
+# Playback speed per difficulty, as easy:medium:hard:insane — the gap between tones
+
+playback_delay=500:400:300:200
+
+# Reaction window per difficulty, as easy:medium:hard:insane — time to press each tone
+
+reaction_delay=2000:1500:1000:500
+
+# How much both tighten each round (this value is multiplied by the difficulty)
+
+ramp_step=5
+
+# The fastest either can ever get
+
+playback_floor=100
+reaction_floor=200
+
+# Fixed extra gap between tones, so repeats stay distinct
+
+tone_padding=50
+
+# Autopilot recklessness (fail chance = risk × difficulty + sequence length ÷ factor)
+
+autopilot_risk=5
+autopilot_factor=5
