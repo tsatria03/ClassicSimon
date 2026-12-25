@@ -81,3 +81,5 @@ autopilot_factor.
 Also shapes autopilot's mistakes. The current sequence length is divided by this number and added to the fail chance, so a smaller number makes long sequences riskier for autopilot.
 
 We hope you enjoy this fun little time waster. It was quite the blast to make.
+
+Enjoy, and happy memorizing!
