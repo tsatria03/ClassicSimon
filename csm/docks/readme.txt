@@ -52,7 +52,7 @@ Choose View scores from a Simon's menu to hear your best runs for that Simon. Fi
 
 Creating your own Simons.
 
-Making your own Simon is easy. Inside the game's sounds folder, then the simons folder, create a new folder. The name you give that folder is the name that shows up in the Play menu, so call it whatever you like. Inside it, place five sound files, all in ogg format. Four of them are the tones, named 1.ogg, 2.ogg, 3.ogg, and 4.ogg, which map to the left, down, up, and right arrows in that order. The fifth is fail.ogg, which plays when you miss a tone. That is all a pack needs, and it will appear in the Play menu the next time you open it. You can also include an optional info.cmf file to fine tune how your pack plays, which is covered next.
+Making your own Simon is easy. Inside the game's sounds folder there is a folder called game, and inside that a folder called simons. Create a new folder inside that simons folder. The name you give that folder is the name that shows up in the Play menu, so call it whatever you like. Inside it, place five sound files, all in ogg format. Four of them are the tones, named 1.ogg, 2.ogg, 3.ogg, and 4.ogg, which map to the left, down, up, and right arrows in that order. The fifth is fail.ogg, which plays when you miss a tone. That is all a pack needs, and it will appear in the Play menu the next time you open it. You can also include an optional info.cmf file to fine tune how your pack plays, which is covered next.
 
 Tuning a pack with info.cmf.
 
