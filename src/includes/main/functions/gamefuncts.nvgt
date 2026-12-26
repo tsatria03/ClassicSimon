@@ -29,18 +29,18 @@ void load_simon_pack(string pack)
     loaded_pack = pack;
     for(int i = 0; i < 4; i++)
     {
-        string path = find_sound("sounds/simons/" + pack + "/" + string(i+1) + ".ogg");
+        string path = find_sound("sounds/game/simons/" + pack + "/" + string(i+1) + ".ogg");
         if(path != "")
             tone_sounds[i].load(path);
         else
             speak("Missing tone " + string(i+1));
     }
-    string failpath = find_sound("sounds/simons/" + pack + "/fail.ogg");
+    string failpath = find_sound("sounds/game/simons/" + pack + "/fail.ogg");
     if(failpath != "")
         fail_sound.load(failpath);
     else
         speak("Missing fail sound");
-    packinfo.load("sounds/simons/" + pack + "/info.cmf");
+    packinfo.load("sounds/game/simons/" + pack + "/info.cmf");
 }
 void play_tone(int i)
 {

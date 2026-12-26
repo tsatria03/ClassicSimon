@@ -1,23 +1,27 @@
+/* setupmenu.nvgt - configures the shared form_menu `m`.
+
+ClassicSimon was written against custom_menu, whose run() returned a 1-based index (-1 = escape)
+and whose get_item_id() was 1-based too. The modern form_menu returns a 0-based index (-1 = escape)
+with a 0-based get_item_id(). Because the return value and the getter shifted together, the menu
+call sites' `id = m.get_item_id(m.run())` and `res == -1` checks are unchanged; only the few
+`focus = res - 1` lines (which fed a 1-based return back as a 0-based start_position) became
+`focus = res`. form_menu does not auto-start menu music, so setupmenu plays it explicitly. */
+
 void setupmenu(bool music_added = false)
 {
-if (music_added)
-{
-m.add_music("sounds/misc/menumus.ogg");
-} else
-{
-m.add_music("");
-}
-m.reset();
-    m.enable_up_and_down = up_and_down;
-    m.enable_left_and_right = left_and_right;
-    m.enable_home_and_end = home_and_end;
-    m.enable_wrapping = menuwrap;
-    m.enable_first_letter_navigation = first_letter;
-    m.speak_position = speak_menu_position;
-m.click_sound="sounds/misc/menuclick.ogg";
-m.close_sound="sounds/misc/menuclose.ogg";
-m.edge_sound="sounds/misc/menuedge.ogg";
-m.enter_sound="sounds/misc/menuenter.ogg";
-m.open_sound="sounds/misc/menuopen.ogg";
-m.wrap_sound="sounds/misc/menuwrap.ogg";
+m.reset(true); // clears items and settings; recreates the form window and OK/Cancel buttons
+if (music_added) m.add_music("sounds/main/ui/menu/music.ogg");
+else m.add_music(""); // empty path closes any playing menu music (submenu, no music)
+m.wrap = true;
+m.focus_first_item = false; // user must arrow onto the first item (no auto-focus)
+m.first_letter_navigation = true;
+m.side_scrolling = false; // custom_menu had no panning; keep menu sounds centered
+m.speak_position_information = false; // speak the item, but not "N of M"
+m.click_sound = "sounds/main/ui/menu/click.ogg";
+m.close_sound = "sounds/main/ui/menu/enter.ogg";
+m.edge_sound = "sounds/main/ui/menu/click.ogg";
+m.enter_sound = "sounds/main/ui/menu/enter.ogg";
+m.open_sound = "sounds/main/ui/menu/open.ogg";
+m.wrap_sound = "sounds/main/ui/menu/wrap.ogg";
+if (music_added) m.play_music();
 }

@@ -10,8 +10,8 @@ bool had = sc.d.exists(key);
 int prev = had ? sc.read_int(key) : -1;
 if(score > prev)
 {
-if(!directory_exists(savePath))
-directory_create(savePath);
+if(!directory_exists(scoresPath))
+directory_create(scoresPath);
 sc.add(key, score);
 sc.save();
 return had;
