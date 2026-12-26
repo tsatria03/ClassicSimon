@@ -1,6 +1,6 @@
 Welcome to ClassicSimon!
 
-ClassicSimon is a simple audio memory game in the classic "Simon" style. The game plays a growing sequence of tones, and you repeat it back. Each round adds one more tone, so the sequence gets longer, and faster, until you slip up.
+ClassicSimon is a simple audio memory game in the "Simon" style. The game plays a growing sequence of tones, and you repeat it back. Each round adds one more tone, so the sequence gets longer, and faster, until you slip up.
 
 Getting started.
 
@@ -19,15 +19,19 @@ Game modes.
 When you start a game, you first choose one of four game modes. They change how the sequence is built and how you repeat it. Here is what each one does.
 
 Classic.
+
 This is the traditional Simon. Each round the game adds one new tone to the end of the sequence, and the part you already learned stays the same, so you only have to remember the new tone on the end. You repeat the whole sequence in the same order it played. For example, if round two plays down then up, you press down then up.
 
 Classic reverse.
+
 The sequence grows exactly like classic, one new tone on the end each round, but you repeat it backwards, from the last tone to the first. For example, if round two plays down then up, you press up then down. In round one there is only a single tone, so forwards and backwards are the same.
 
 Shuffle.
+
 Instead of building on a sequence you already know, each round throws out the old one and plays a brand new random sequence, one tone longer than the last. Nothing carries over, so you memorize a fresh sequence every round. You still repeat it in the order it played. For example, round two might be left then right, while round three could be a completely different up, down, left.
 
 Shuffle reverse.
+
 This is the toughest mode. Each round is a brand new random sequence like shuffle, and you repeat it backwards like reverse. For example, if a round plays left, down, up, you press up, down, left.
 
 Difficulty and autopilot.
@@ -57,27 +61,35 @@ Any pack can include an optional text file called info.cmf that adjusts its timi
 The available settings are listed below.
 
 playback_delay.
+
 The gap between tones while the game plays the sequence. It takes one value per difficulty, in the order easy, medium, hard, insane, separated by colons. For example, playback_delay=500:400:300:200.
 
 reaction_delay.
+
 How long you have to press each tone before you time out. It also takes one value per difficulty separated by colons, for example reaction_delay=2000:1500:1000:500.
 
 ramp_step.
+
 How much the playback gap and the reaction window shrink each round. This value is multiplied by the difficulty, so higher difficulties speed up faster.
 
 playback_floor.
+
 The fastest the playback gap can ever get, no matter how long the game goes.
 
 reaction_floor.
+
 The shortest the reaction window can ever get.
 
 tone_padding.
+
 A small fixed gap added after every tone, so that two of the same tone in a row stay distinct.
 
 autopilot_risk.
+
 How reckless autopilot is. It is multiplied by the difficulty to set the base chance that autopilot slips up, so a higher number makes it fail sooner.
 
 autopilot_factor.
+
 Also shapes autopilot's mistakes. The current sequence length is divided by this number and added to the fail chance, so a smaller number makes long sequences riskier for autopilot.
 
 We hope you enjoy this fun little time waster. It was quite the blast to make.
