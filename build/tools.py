@@ -16,6 +16,7 @@ _tools.read(os.path.join(os.path.expanduser("~"), ".game_tools", "tools.ini"))
 GAME         = _cfg["game"]["name"]
 NVGT_FILE    = _cfg["game"]["nvgt_file"]
 NVGT_OUT     = os.path.splitext(NVGT_FILE)[0]
+PASSWORD     = _cfg["game"]["password"]
 SRC_DIR      = os.path.join(REPO_DIR, "src")                     # entry .nvgt lives here (src/csm.nvgt)
 ASSETS_DIR   = os.path.join(REPO_DIR, NVGT_OUT)                  # asset folder (docks, lib, sounds); its name == NVGT_OUT (csm)
 BUNDLE       = os.path.join(SRC_DIR, NVGT_OUT)                   # nvgt -c (run from src) produces this bundle folder
@@ -26,11 +27,17 @@ NVGT    = _tools["tools"]["nvgt"]  # shared across all the games; set to the leg
 SEVENZIP = _tools["tools"]["sevenzip"]
 GH      = _tools["tools"]["gh"]
 
-WIN_SOURCE   = os.path.join(REPO_DIR, "releases", "windows", f"{GAME}_windows_portable", NVGT_OUT)
+SITE_HTML    = _cfg["site"]["html"]   # the page on the github.io repo this release updates
+SITE_REPO    = _cfg["site"]["repo"]   # the github.io checkout we commit and push
+SITE_PATH    = _cfg["site"]["path"]   # the page's path relative to SITE_REPO (forward slashes)
+
+# The portable folder/archive carry the password in their name, like the sibling games, so a
+# downloader can see it. PASSWORD is constant release to release, so the filename is stable.
+WIN_SOURCE   = os.path.join(REPO_DIR, "releases", "windows", f"{GAME}_windows_portable_password_is_{PASSWORD}", NVGT_OUT)
 ARCHIVE_DIR  = os.path.join(REPO_DIR, "releases", "archives")
-ARCHIVE_NAME = f"{GAME}_windows_portable.7z"
+ARCHIVE_NAME = f"{GAME}_windows_portable_password_is_{PASSWORD}.7z"
 ARCHIVE      = os.path.join(ARCHIVE_DIR, ARCHIVE_NAME)
-RELEASE_DIR  = os.path.join(REPO_DIR, "releases", "windows", f"{GAME}_windows_portable")
+RELEASE_DIR  = os.path.join(REPO_DIR, "releases", "windows", f"{GAME}_windows_portable_password_is_{PASSWORD}")
 
 SKIP = 0
 DO = 1
@@ -301,7 +308,49 @@ def do_reset(sha):
 
 # -- Release -------------------------------------------------------------------
 
-def run_release(skip_compile, skip_package, skip_release, skip_empty_release, interactive=True):
+def do_website_update(version, tag, skip_website):
+    # Update the game's page on the github.io repo to point at this release, then commit and push it.
+    # ClassicSimon has no in-game auto-updater, so there is no site version.txt to write (unlike some
+    # sibling games); this only rewrites and commits index.html via site_updater.ps1.
+    do_website = False
+    if skip_website == DO:
+        do_website = True
+    elif skip_website == SKIP:
+        do_website = ask("Do you want to update the game's website?")
+
+    if not do_website:
+        if skip_website == SKIP:
+            print("Skipping website update.\n")
+        return
+
+    print("Updating website...")
+    ps1 = os.path.join(SCRIPT_DIR, "site_updater.ps1")
+    if not run_cmd(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-HtmlFile", SITE_HTML, "-Version", version, "-Tag", tag]):
+        print("ERROR: Failed to update website HTML.")
+        return
+    print("Website updated.\n")
+
+    print("Committing website changes...")
+    log = subprocess.run(["git", "log", "--oneline"], cwd=SITE_REPO, capture_output=True, text=True).stdout
+    if f"Updated {GAME} to version {version}." in log:
+        print("WARNING: Commit already exists. Skipping commit.\n")
+        return
+
+    run_cmd(["git", "add", SITE_PATH], cwd=SITE_REPO)
+    # Nothing staged means the page already showed this version (say, edited by hand), and git commit
+    # would fail with nothing to commit; the check above only catches an earlier identical commit.
+    if run_cmd(["git", "diff", "--cached", "--quiet", "--", SITE_PATH], cwd=SITE_REPO):
+        print("Website already up to date. Nothing to commit.\n")
+        return
+    if not run_cmd(["git", "commit", "-m", f"Updated {GAME} to version {version}."], cwd=SITE_REPO):
+        print("ERROR: Failed to commit website changes.")
+        return
+    if not run_cmd(["git", "push"], cwd=SITE_REPO):
+        print("ERROR: Failed to push website changes.")
+        return
+    print("Website committed and pushed.\n")
+
+def run_release(skip_compile, skip_package, skip_release, skip_website, skip_empty_release, interactive=True):
     version = get_version()
     if not version:
         print("ERROR: Could not read version from version.txt.")
@@ -390,7 +439,7 @@ def run_release(skip_compile, skip_package, skip_release, skip_empty_release, in
         if os.path.exists(ARCHIVE):
             os.remove(ARCHIVE)
         os.makedirs(ARCHIVE_DIR, exist_ok=True)
-        if not run_cmd([SEVENZIP, "a", "-t7z", ARCHIVE, WIN_SOURCE, "-mx=9", "-m0=LZMA2", "-md=64m", "-mfb=64", "-ms=on", "-mmt=12"]):
+        if not run_cmd([SEVENZIP, "a", "-t7z", ARCHIVE, WIN_SOURCE, "-mx=9", "-m0=LZMA2", "-md=64m", "-mfb=64", "-ms=on", "-mmt=12", f"-p{PASSWORD}", "-mhe=on"]):
             print("ERROR: 7z archive build failed.")
             return
         print("Archive built successfully.\n")
@@ -439,6 +488,8 @@ def run_release(skip_compile, skip_package, skip_release, skip_empty_release, in
 
     print("\nRelease complete.\n")
 
+    do_website_update(version, tag, skip_website)
+
 # -- Main menu -----------------------------------------------------------------
 
 def menu():
@@ -459,8 +510,9 @@ def menu():
         print(" 7. Compile only")
         print(" 8. Package only")
         print(" 9. Release only")
+        print(" 10. Website only")
         print(" ---")
-        print(" 10. Exit")
+        print(" 11. Exit")
         print("========================")
         choice = input("Choose an option: ").strip()
         print()
@@ -475,25 +527,27 @@ def menu():
         elif choice == "5":
             do_create_tag()
         elif choice == "6":
-            run_release(SKIP, SKIP, SKIP, SKIP)
+            run_release(SKIP, SKIP, SKIP, SKIP, SKIP)
         elif choice == "7":
-            run_release(DO, SILENT_SKIP, SILENT_SKIP, SILENT_SKIP)
+            run_release(DO, SILENT_SKIP, SILENT_SKIP, SILENT_SKIP, SILENT_SKIP)
         elif choice == "8":
-            run_release(SILENT_SKIP, DO, SILENT_SKIP, SILENT_SKIP)
+            run_release(SILENT_SKIP, DO, SILENT_SKIP, SILENT_SKIP, SILENT_SKIP)
         elif choice == "9":
-            run_release(SILENT_SKIP, SILENT_SKIP, DO, DO)
+            run_release(SILENT_SKIP, SILENT_SKIP, DO, SKIP, DO)
         elif choice == "10":
+            run_release(SILENT_SKIP, SILENT_SKIP, SILENT_SKIP, DO, SILENT_SKIP)
+        elif choice == "11":
             sys.exit(0)
         else:
-            print("Invalid choice. Please enter 1-10.")
+            print("Invalid choice. Please enter 1-11.")
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if not args:
         menu()
     else:
-        if len(args) != 4:
-            print("Error: expected 4 integer flags (skip_compile skip_package skip_release skip_empty_release; 0=ask, 1=do, 2=silent-skip).")
+        if len(args) != 5:
+            print("Error: expected 5 integer flags (skip_compile skip_package skip_release skip_website skip_empty_release; 0=ask, 1=do, 2=silent-skip).")
             sys.exit(2)
         try:
             flags = [int(a) for a in args]
