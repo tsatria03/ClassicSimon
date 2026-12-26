@@ -18,10 +18,10 @@ A new `.nvgt` file is auto-included **only if** it lands in one of those four `m
 
 **Current tree under `src/includes/`:**
 - `includes.nvgt` — the manifest (above). `version.nvgt` — `string version = "1.0";`, the version global (mirror of `build/version.txt`; see [[project_build_pipeline]]). Both sit directly in `includes/`.
-- `main/deps/` — vendored stdlib/helpers: `bgt_compat`, `instance`, `sound_pool`, `rotation`, `form`, `speech`, `custom_menu`, `dlgplayer`.
+- `main/deps/` — vendored stdlib/helpers: `bgt_compat`, `instance`, `sound_pool`, `rotation`, `form`, `form_menu`, `speech`, `savedata`, `dlgplayer`. The 2026-12-25 conversion added `form_menu` and removed `custom_menu` ([[project_menu_system_form_menu]]). Also here: `setupmenu.nvgt`, which is game-specific glue that configures `m` (NOT a vendored lib, despite living in deps/).
 - `main/functions/` — `extrafuncts` (generic helpers: `alt/control/shift_is_down`, `find_sound`, `sort_naturally`) and `gamefuncts` (game logic: `get_pressed_tone`, `load_simon_pack`, tone play/stop, `apply_difficulty`, `play_sequence`, `next_round`, `learnsounds`).
 - `main/globals/` — `dec.nvgt` (all global variable declarations that used to be in `csm.nvgt`: `sequence`, `difmod`, `tone_sounds`, `fail_sound`, `m`, `gamstance`, `input_timer`, `simspeech`, etc.) and `game.nvgt` (the round/sequence loop: `game_loop`, `game_over`, `start_game`, `play_game`).
-- `main/menus/` — `menu` (menus + pack picker) and `setupmenu` (menu-sound config).
+- `main/menus/` — `menu` (menus + pack picker). (`setupmenu` lives in `main/deps/`, above.)
 
 Do NOT re-declare `string version` anywhere, and do NOT re-declare the `dec.nvgt` globals in `csm.nvgt` — either is a duplicate-global compile error.
 

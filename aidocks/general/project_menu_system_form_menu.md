@@ -1,0 +1,21 @@
+---
+name: project_menu_system_form_menu
+description: "The shared menu `m` is a form_menu (audio_form-backed), converted from custom_menu on 2026-12-25. form_menu is 0-based on BOTH run() and get_item_id(), so most call sites were unchanged; only focus=res (was res-1) and the start-focused run() args changed."
+metadata:
+  node_type: memory
+  type: project
+---
+
+On 2026-12-25 the game's single shared menu object `m` (in `main/globals/dec.nvgt`) was converted from `custom_menu` to **`form_menu`** (`main/deps/form_menu.nvgt`, audio_form-backed, a drop-in-ish replacement for m_pro). The dev asked for this; `custom_menu.nvgt` was removed from `deps/`. This is the same menu library the sibling apps (ScenarioGenerator, WheelSpinner) use. Supersedes the old index-base note [[project_custom_menu_run_indexing]].
+
+**Why the conversion was small — the index bases.** custom_menu was 1-based on `run()`'s return AND on `get_item_id()`; form_menu is 0-based on both. Because they shifted together, every `id = m.get_item_id(m.run())` and `if(res == -1)` (cancel) line stayed correct untouched. The ONLY code that broke was the three `focus = res - 1` lines (settingsmenu, viewscores, viewscores_mode) that un-shifted a 1-based return to feed a 0-based `start_position` — they became **`focus = res`**. Do not reintroduce `res - 1` here.
+
+**run() argument change.** custom_menu's `run(start_position, start_focused, speak_focused)` became form_menu's `run(start_position, speak_list, speak_cursor)` — all 0-based start. The four "reopen on a remembered item and speak it" calls went from `m.run(focus, true, true)` to **`m.run(focus, false, true)`** (speak the cursor item, NOT the list caption). Plain `m.run()` is unchanged. The autopilot Yes/No prompt uses `m.run(1, false, true)` to start focus on **No** (index 1) while keeping Yes first in the list ([[feedback_yes_no_menu_labels]]).
+
+**setupmenu rewrite.** `main/deps/setupmenu.nvgt` (game glue, not a vendored lib despite living in deps/) now does `m.reset(true)` then sets `m.wrap=true`, `m.focus_first_item=false`, `m.first_letter_navigation=true`, `m.side_scrolling=false` (custom_menu had no panning), `m.speak_position_information=false` (speak the item, not "N of M"), the six sound properties, and — crucially — `m.play_music()`, because form_menu does NOT auto-start menu music the way custom_menu's run() did. Menu sound paths are the 2026 reorg layout ([[project_sound_reorg]]).
+
+**Deps swapped together.** Added `form_menu.nvgt`; refreshed `form.nvgt`, `sound_pool.nvgt`, `speech.nvgt` to the Legacy-NVGT versions form_menu expects; restored `dlgplayer/instance/savedata/bgt_compat/rotation` from Legacy. The game code only ever touches `m.add_item/intro_text/run/get_item_id/fade_music`, all valid form_menu members. `menumusvolume` (persisted by [[project_save_data_layout]]) is a form_menu global; PAGEUP/PAGEDOWN still adjust it (now in steps of 2, was 5).
+
+**Minor behavior changes (not bugs):** menu-music volume steps by 2 not 5; custom_menu's F3 "find an item" search is gone (form_menu has no equivalent). Verified by `nvgt -c` compile (clean) — see [[feedback_dont_modify_deps]] (form_menu + the other deps are still read-only vendored libs). Audio overview: [[project_audio_model]]; nav flow: [[project_menu_navigation]].
+
+**form.nvgt letter-nav click fix (2026-12-25, confirmed by the dev):** right after the conversion, pressing a letter in a menu spoke the item but played NO click (arrows clicked fine). Root cause was in the shared `form.nvgt` (the audio_form, NOT form_menu): its first-letter-navigation block fired the `event_list_cursor` callback only when the cursor MOVED (`list_position != old_list_position`), so a letter that matched the item already under the cursor got announced by form.nvgt's own `speak_list_item` but never told form_menu to play the click. Fixed by firing on `speak_pos` instead (a match was found and will be spoken), at form.nvgt line ~3652 — matching the known-good StrideRush copy. The fix was made in the Legacy-NVGT `form.nvgt` and copied into every game's deps. Lesson: when a shared dep misbehaves, diff it against a sibling game where it works (StrideRush) rather than guessing — these libs are shared, so a blind edit risks all the games.

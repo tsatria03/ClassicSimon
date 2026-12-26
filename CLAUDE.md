@@ -2,18 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. **It is a lean dispatcher:** it orients you to what the project is and its shape, then points to focused memory files (`[[name]]`) for the deep detail. When you start work in an area, read its linked memory first.
 
-**Memory location:** all memory files (`[[name]]` links and the `MEMORY.md` index) live in the repo's **`aidocks/`** directory (`aidocks/<name>.md`). Read memory from there, and write any new or updated memory there — not the `~/.claude` memory store. `aidocks/MEMORY.md` is the index; add a one-line pointer there for every new memory. Keep this file under 40,000 chars — move detail into memory ([[feedback_claudemd_length]]).
+**Memory location:** all memory files live in the repo's **`aidocks/`** directory, reorganized into subfolders: the `[[name]]` links and the `MEMORY.md` index now resolve to `aidocks/general/<name>.md`, and plan docs live in `aidocks/plans/`. Read memory from there, and write any new or updated memory there — not the `~/.claude` memory store. `aidocks/MEMORY.md` is the index; add a one-line pointer there for every new memory. Keep this file under 40,000 chars — move detail into memory ([[feedback_claudemd_length]]).
 
 ## What this is
 
 ClassicSimon is an audio-only (blind-accessible) **Simon memory game** written in **NVGT** (Non-Visual Game Toolkit, an AngelScript-based engine). All code is `.nvgt`. The game plays a growing sequence of four tones and the player repeats it with the arrow keys, one tone longer each round until they miss. Pick a sound "pack" (instrument) and a difficulty, or use the Learn-tones browser.
 
-**It's a collaboration/mirror:** the original game is by the user's friend **Keri-marie Kelly**, who gave permission to extend it — so it isn't originally the user's (hence releases carry no password). Full picture and the load-bearing systems: **[[project_game_vision]]**. The pack system: **[[project_simon_pack_system]]**.
+**It's a collaboration/mirror:** the original game is by the user's friend **Keri-marie Kelly**, who gave permission to extend it — so it isn't originally the user's (releases originally carried no password, but the dev added the `ExpertMemorizer` archive password on 2026-12-25). Full picture and the load-bearing systems: **[[project_game_vision]]**. The pack system: **[[project_simon_pack_system]]**.
 
 ## Layout — code and assets are split, and includes now use the sibling nested `main/` tree
 
 - **`src/`** — code only. Slim entry `src/csm.nvgt` (just `#include"includes/includes.nvgt"` + `main()`), plus the **nested** `src/includes/main/{deps,functions,globals,menus}/` tree (reorged from flat on 2026-08-16).
-- **`csm/`** — runtime assets + launcher: `csm/csm.py`, `csm/docks/`, `csm/lib/` (runtime DLLs + 7zr/lame), `csm/sounds/` (`misc/` + the Simon packs under `sounds/simons/<pack>/`). No `data/` folder.
+- **`csm/`** — runtime assets + launcher: `csm/csm.py`, `csm/docks/`, `csm/lib/` (runtime DLLs + 7zr/lame), `csm/sounds/` (after the 2026-12-25 reorg: packs under `game/simons/<pack>/`, logo under `main/misc/`, menu sounds under `main/ui/menu/` — [[project_sound_reorg]]). No `data/` folder.
 - **`build/`** — build/release pipeline (`tools.py` via `tools.bat`; `tools.ini`; `version.txt`). **`releases/`** — compiled output (gitignored).
 - **`aidocks/`** — this project's memory folder (committed). "Memory" always means this folder.
 
@@ -25,7 +25,7 @@ ClassicSimon is an audio-only (blind-accessible) **Simon memory game** written i
 
 ## Running & building
 
-No test suite or linter. The game launches via `csm/csm.py` (runs `src/csm.nvgt` under `C:\nvgt\nvgt.exe`, cwd `csm/`, compile errors → `csm/errors.txt`) and is compiled/packaged/released via `build/tools.py` — but **the dev runs and builds, not Claude** ([[feedback_dont_run_or_build_the_game]]). The build tools are SimpleFighter's pipeline trimmed: **no installer, no website step, no archive password**. Version source of truth is `build/version.txt`, mirrored into `src/includes/version.nvgt` (pulled first by the `includes.nvgt` manifest) on launch and compile — never hand-edit `version.nvgt`, and don't re-declare `string version` (or the `main/globals/dec.nvgt` globals) anywhere (duplicate global). Full pipeline: **[[project_build_pipeline]]**.
+No test suite or linter. The game launches via `csm/csm.py` (runs `src/csm.nvgt` under `C:\nvgt\nvgt.exe`, cwd `csm/`, compile errors → `csm/errors.txt`) and is compiled/packaged/released via `build/tools.py` — but **the dev runs and builds, not Claude** ([[feedback_dont_run_or_build_the_game]]). The build tools are SimpleFighter's pipeline trimmed: **no installer**, but as of 2026-12-25 they do have a website-update step and an encrypted archive (password `ExpertMemorizer`, embedded in the archive name like the sibling games). Version source of truth is `build/version.txt`, mirrored into `src/includes/version.nvgt` (pulled first by the `includes.nvgt` manifest) on launch and compile — never hand-edit `version.nvgt`, and don't re-declare `string version` (or the `main/globals/dec.nvgt` globals) anywhere (duplicate global). Full pipeline: **[[project_build_pipeline]]**.
 
 ## Where the detail lives (read before working in an area)
 
